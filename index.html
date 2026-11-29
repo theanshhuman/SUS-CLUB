@@ -146,10 +146,13 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setT
 
 let soundEnabled=true;
 function playOutcomeSound(winner){
- // The uploaded meme clips are embedded in this HTML:
- // imposter victory -> FAHHH; crew victory -> anime WOW.
+ // Winning team hears the uploaded WOW clip; losing team hears FAHHH.
+ // Each device checks its own private role, so the clips differ by player.
  if(!soundEnabled)return;
- const audio=$(winner==='imposter'?'imposterWinAudio':'crewWinAudio');
+ const localPlayerWon =
+  (winner==='imposter' && currentRole==='IMPOSTER') ||
+  (winner==='crew' && currentRole==='CREW');
+ const audio=$(localPlayerWon?'crewWinAudio':'imposterWinAudio');
  if(!audio)return;
  try{
   audio.pause();
