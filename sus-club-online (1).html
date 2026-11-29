@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111018"><title>SUS CLUB — Online Imposter Party</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#111018;--panel:#1b1925;--panel2:#242131;--line:#373346;--text:#f8f5ff;--muted:#aaa5ba;--pink:#ff4f91;--yellow:#ffd166;--mint:#75f0c2;--purple:#a78bfa;--danger:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#48244e 0,transparent 36%),radial-gradient(ellipse at 100% 20%,#222d52 0,transparent 32%),var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit}.wrap{max-width:980px;margin:auto;padding:22px 18px 55px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),#9a70ff);font-size:21px}.tag{font:10px 'DM Mono';color:var(--mint);border:1px solid #75f0c244;padding:7px 10px;border-radius:99px;letter-spacing:1px}.hero{text-align:center;margin:24px auto 28px}.eyebrow{color:var(--yellow);font:11px 'DM Mono';letter-spacing:2px}.hero h1{font-size:clamp(42px,8vw,72px);line-height:1;letter-spacing:-3px;margin:13px 0}.hero h1 span{color:var(--pink)}.hero p{color:var(--muted);max-width:570px;margin:auto;line-height:1.6}.panel{background:linear-gradient(145deg,#211e2c,#191722);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 60px #0006}.panel h2{margin:0 0 5px;font-size:20px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin:14px 0}.field label{display:block;color:#ddd8e8;font-size:13px;margin-bottom:8px}.field input,.field select{width:100%;background:#13121b;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;outline:none}.field input:focus,.field select:focus{border-color:var(--purple)}.primary{width:100%;border-radius:13px;padding:14px 18px;background:linear-gradient(100deg,var(--pink),#a875ff);font-weight:700;color:white;margin-top:8px}.secondary{background:#302c3d;border:1px solid #49435a;padding:11px 14px;border-radius:12px;color:#eee;font-weight:600}.ghost{background:transparent;color:var(--muted);padding:10px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tab{flex:1;padding:11px;border-radius:12px;background:#15131e;border:1px solid var(--line);color:#c9c4d6;font-weight:600}.tab.active{background:#493047;border-color:var(--pink);color:white}.hidden{display:none!important}.roomcode{font:700 clamp(25px,7vw,40px) 'DM Mono';letter-spacing:5px;color:var(--yellow);text-align:center;padding:16px;background:#111018;border:1px dashed #5a506b;border-radius:15px;user-select:all}.muted{color:var(--muted);font-size:12px;line-height:1.5}.status{display:inline-block;font:10px 'DM Mono';letter-spacing:1px;color:var(--mint);background:#75f0c214;border:1px solid #75f0c233;padding:6px 9px;border-radius:99px}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}.player{padding:11px;border:1px solid #ffffff17;background:#ffffff08;border-radius:12px;font-size:13px}.player small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.stage{margin-top:16px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 30%,#393044,#201d2a 60%);border:1px solid #393448;border-radius:18px;padding:24px}.emoji{font-size:42px;margin-bottom:10px}.stage h3{font-size:24px;margin:0 0 8px}.stage p{color:var(--muted);font-size:13px;max-width:430px;line-height:1.5}.secret{font-size:clamp(30px,7vw,46px);font-weight:700;color:var(--yellow);margin:12px 0;overflow-wrap:anywhere}.imposter{color:var(--pink)}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.divider{height:1px;background:var(--line);margin:18px 0}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#f8f5ff;color:#17131f;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:.2s;z-index:9;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.score div{padding:12px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08}.score b{display:block;color:var(--yellow);font-size:22px}.score span{font-size:11px;color:var(--muted)}.warning{border:1px solid #ffd16655;background:#ffd16610;color:#e9d9ad;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:14px}
+@media(max-width:650px){.wrap{padding:15px 13px 40px}.grid{grid-template-columns:1fr}.panel{padding:17px}.hero h1{letter-spacing:-2px}.tag{font-size:9px}}
+
+/* SUS CLUB visual polish: motion, depth, accessibility */
+:root{--bg:#0b0a12;--panel:#171522;--panel2:#211d30;--line:#39334d;--pink:#ff5b9d;--purple:#9c82ff;--mint:#70f2c2;--yellow:#ffdb78}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse 55% 42% at 8% 0%,#813c7950,transparent 70%),radial-gradient(ellipse 48% 45% at 100% 15%,#4355a344,transparent 70%),radial-gradient(ellipse 45% 40% at 50% 100%,#4c2d6840,transparent 70%);background-attachment:fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.17;background-image:radial-gradient(#fff 0.55px,transparent .55px);background-size:20px 20px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.wrap{max-width:1040px}
+.top{padding:8px 0 14px}
+.logo{box-shadow:0 0 28px #ff4f9140, inset 0 1px 0 #ffffff55;animation:logoPulse 4s ease-in-out infinite}
+.brand{letter-spacing:-.5px}
+.tag{backdrop-filter:blur(12px);box-shadow:0 0 18px #75f0c214}
+.hero{margin:34px auto 34px;animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{font-weight:700;background:linear-gradient(100deg,#fff 8%,#ff8cbb 48%,#b5a1ff 85%);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 10px 45px #ff4f9110}
+.hero h1 span{background:linear-gradient(100deg,#ff6da7,#c39aff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{font-size:15px}
+.panel{background:linear-gradient(145deg,#211e2ddd,#15131ee8);backdrop-filter:blur(18px);border:1px solid #ffffff19;box-shadow:0 22px 70px #0007,inset 0 1px 0 #ffffff0d;animation:riseIn .55s cubic-bezier(.2,.8,.2,1) both;transition:border-color .25s,box-shadow .25s,transform .25s}
+.panel:hover{border-color:#a78bfa55;box-shadow:0 26px 80px #0008,inset 0 1px 0 #ffffff12}
+.panel h2{letter-spacing:-.5px}
+.field input,.field select{background:#100f18;border-color:#ffffff1b;transition:border-color .2s,box-shadow .2s,background .2s}
+.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa20;background:#171321}
+.primary{position:relative;overflow:hidden;background:linear-gradient(105deg,#ff4f91,#a477ff 58%,#756bff);background-size:180% 100%;box-shadow:0 8px 24px #b45bba30,inset 0 1px 0 #ffffff55;transition:transform .2s,box-shadow .2s,background-position .35s}
+.primary:before{content:"";position:absolute;top:-80%;left:-35%;width:22%;height:260%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff55,transparent);transition:left .55s}
+.primary:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 13px 30px #b45bba4a,inset 0 1px 0 #ffffff66}
+.primary:hover:before{left:125%}
+.primary:active,.secondary:active,.tab:active{transform:scale(.98)}
+.secondary{transition:transform .2s,border-color .2s,background .2s}
+.secondary:hover{background:#3a334d;border-color:#8b7db4;transform:translateY(-1px)}
+.tab{transition:all .22s}
+.tab:hover{border-color:#a78bfa88;color:#fff}
+.roomcode{background:linear-gradient(135deg,#11101a,#211a2b);border-color:#a78bfa77;box-shadow:inset 0 0 28px #a78bfa0b,0 0 28px #a78bfa10;cursor:pointer}
+.player{background:linear-gradient(145deg,#ffffff0d,#ffffff04);border-color:#ffffff19;transition:transform .2s,border-color .2s,background .2s;animation:popIn .35s both}
+.player:hover{transform:translateY(-3px);border-color:#ff5b9d77;background:#ff5b9d0c}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#65416d55,transparent 55%),linear-gradient(145deg,#272235,#171521);border-color:#ffffff1c;box-shadow:inset 0 1px 0 #ffffff0c,0 14px 40px #0003;animation:stageIn .45s cubic-bezier(.2,.8,.2,1) both}
+.stage:before,.stage:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff0a;border-radius:50%;pointer-events:none}
+.stage:before{top:-120px;left:-70px;box-shadow:0 0 0 24px #ffffff04,0 0 0 48px #ffffff03;animation:orbit 18s linear infinite}
+.stage:after{bottom:-145px;right:-70px;box-shadow:0 0 0 24px #ffffff04,0 0 0 48px #ffffff03;animation:orbit 22s linear infinite reverse}
+.stage>*{position:relative;z-index:1;animation:riseIn .4s .04s both}
+.stage .emoji{filter:drop-shadow(0 8px 18px #ff5b9d33);animation:float 3s ease-in-out infinite}
+.secret{letter-spacing:-1.5px;text-shadow:0 0 32px #ffdb7830;animation:secretPop .5s cubic-bezier(.16,1,.3,1) both}
+.secret.imposter{color:#ff6f9f;text-shadow:0 0 35px #ff4f9155}
+.status{box-shadow:0 0 18px #75f0c210}
+.score>div{background:linear-gradient(145deg,#ffffff0d,#ffffff04);border-color:#ffffff1b;transition:transform .2s}
+.score>div:hover{transform:translateY(-3px)}
+.warning{background:linear-gradient(100deg,#ffd16612,#ff9f6810);border-color:#ffd16644}
+.toast{box-shadow:0 10px 35px #0008;z-index:99}
+button:focus-visible{outline:2px solid #d0bfff;outline-offset:3px}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stageIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes secretPop{0%{opacity:0;transform:scale(.78);filter:blur(8px)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 22px #ff4f9130,inset 0 1px 0 #ffffff55}50%{box-shadow:0 0 34px #a477ff65,inset 0 1px 0 #ffffff66}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(max-width:650px){.hero{margin:25px auto}.panel{border-radius:19px}.stage{min-height:270px}.primary{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">👀</div>SUS CLUB</div><div class="tag">ONLINE PARTY MODE</div></header>
+<section class="hero"><div class="eyebrow">ONE ROOM · EVERYONE ON THEIR OWN PHONE</div><h1>Who's the <span>imposter?</span></h1><p>Create a room, share the code, and let everyone receive their own secret role. More friends, more suspicion, more chaos. 💀</p></section>
+
+<section class="panel" id="lobby">
+  <div class="tabs"><button class="tab active" id="hostTab">Create room</button><button class="tab" id="joinTab">Join room</button></div>
+  <div id="hostForm">
+    <h2>Host the chaos</h2><p class="sub">You become Player 1. Keep this tab open for the whole game.</p>
+    <div class="grid">
+      <div class="field"><label>Your player name</label><input id="hostName" maxlength="18" value="Host"></div>
+      <div class="field"><label>Imposters</label><select id="imposterCount"><option value="1">1 imposter</option><option value="2">2 imposters</option><option value="3">3 imposters</option></select></div>
+      <div class="field"><label>Word category</label><select id="category"><option value="mix">🎲 Full chaos</option><option value="college">🎓 College life</option><option value="memes">💀 Memes & Gen-Z</option><option value="food">🍜 Food</option><option value="bollywood">🎬 Bollywood</option><option value="daily">🧃 Daily life</option><option value="desi">🇮🇳 Desi things</option></select></div>
+      <div class="field"><label>Word energy</label><select id="difficulty"><option value="all">Surprise me</option><option value="easy">Easy</option><option value="chaotic">Chaotic & funny</option><option value="hard">Hard to describe</option></select></div>
+    </div>
+    <button class="primary" id="createBtn">Create private room →</button>
+  </div>
+  <div id="joinForm" class="hidden">
+    <h2>Join your friends</h2><p class="sub">Enter the room code shared by the host.</p>
+    <div class="field"><label>Your player name</label><input id="joinName" maxlength="18" placeholder="e.g. Meme Lord"></div>
+    <div class="field"><label>Room code</label><input id="roomInput" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font:700 25px 'DM Mono'"></div>
+    <button class="primary" id="joinBtn">Join the room →</button>
+  </div>
+  <div class="warning">🌐 Online mode needs an internet connection. This uses PeerJS for peer-to-peer connections; it does not need an account or app installation. The host must keep their browser tab open.</div>
+</section>
+
+<section class="panel hidden" id="roomPanel" style="margin-top:16px">
+  <div class="row" style="align-items:center"><div><h2 id="roomTitle">Your room</h2><p class="sub" id="roomSubtitle">Waiting for friends...</p></div><span class="status" id="connectionStatus">CONNECTING</span></div>
+  <div id="codeWrap"><div class="muted" style="text-align:center;margin:10px">SHARE THIS ROOM CODE WITH YOUR FRIENDS</div><div class="roomcode" id="roomCode">------</div><button class="secondary" style="width:100%;margin-top:8px" id="copyCode">Copy room code</button></div>
+  <div class="divider"></div><h2>Players <span class="muted" id="playerCount">1/12</span></h2><div class="players" id="playerList"></div>
+  <div id="hostControls"><button class="primary" id="startRound" disabled>Start round (need at least 3 players)</button><p class="muted">Only the host can start a round. Up to 12 players can join.</p></div>
+  <div id="guestWaiting" class="hidden muted">You're in! Keep this page open. The host will start the round.</div>
+</section>
+
+<section class="panel hidden" id="gamePanel" style="margin-top:16px">
+  <div class="row" style="align-items:center"><div><div class="muted" id="roundLabel">ROUND 01</div><h2 id="gameTitle">Your secret role</h2></div><span class="status" id="gameStatus">IN GAME</span></div>
+  <div class="stage" id="stage"><div class="emoji">🔒</div><h3>Waiting for the host...</h3><p>Your role will appear here when the round starts.</p></div>
+  <div id="gameActions" style="margin-top:12px"></div>
+</section>
+<div class="muted" style="text-align:center;margin:22px 0">SUS CLUB · No peeking. No snitching. No mercy. 😭</div>
+</div><div class="toast" id="toast"></div>
+<script>
+const WORDS={
+college:[['Attendance Shortage','College life','easy'],['Proxy Attendance','College life','chaotic'],['Surprise Viva','College life','chaotic'],['Group Project Freeloader','College life','chaotic'],['Last Bench Legends','College life','easy'],['Internal Marks','College life','easy'],['Lab File Pending','College life','easy'],['75 Percent Attendance','College life','chaotic'],['Placement Season','College life','easy'],['Hostel Maggi','College life','easy'],['Night Before Exam','College life','chaotic'],['Professor Says Easy','College life','chaotic'],['Assignment at 11:59','College life','chaotic'],['Backlog Arc','College life','hard'],['Canteen Udhaar','College life','chaotic'],['Coding Without Semicolon','College life','chaotic']],
+memes:[['POV: Monday','Memes & Gen-Z','chaotic'],['Main Character Energy','Memes & Gen-Z','chaotic'],['Seen-Zoned','Memes & Gen-Z','easy'],['Red Flag','Memes & Gen-Z','easy'],['NPC Behaviour','Memes & Gen-Z','hard'],['Sigma Edit','Memes & Gen-Z','chaotic'],['Brainrot','Memes & Gen-Z','hard'],['Rizz','Memes & Gen-Z','easy'],['Aura Farming','Memes & Gen-Z','chaotic'],['No Context Reel','Memes & Gen-Z','hard'],['Keyboard Warrior','Memes & Gen-Z','easy'],['Delulu','Memes & Gen-Z','chaotic'],['Situationship','Memes & Gen-Z','hard'],['Cringe Compilation','Memes & Gen-Z','chaotic']],
+food:[['Maggi at 2 AM','Food','easy'],['Biryani Loyalty','Food','chaotic'],['Samosa Diplomacy','Food','chaotic'],['Momos Chutney','Food','easy'],['Chai Break','Food','easy'],['Last Pizza Slice','Food','easy'],['Golgappa Challenge','Food','chaotic'],['Overpriced Cafe','Food','easy'],['Midnight Fridge Raid','Food','chaotic'],['Paneer Tikka','Food','easy'],['Extra Cheese','Food','easy'],['Chole Bhature Coma','Food','chaotic']],
+bollywood:[['Shah Rukh Entry','Bollywood','easy'],['Dramatic Slow Motion','Bollywood','chaotic'],['Villain Monologue','Bollywood','hard'],['Karan Johar Wedding','Bollywood','chaotic'],['Interval Twist','Bollywood','easy'],['Filmy Proposal','Bollywood','easy'],['Overacting Award','Bollywood','chaotic'],['Reunion Scene','Bollywood','hard'],['Item Song Hookstep','Bollywood','chaotic']],
+daily:[['Gossip Session','Daily life','easy'],['Wi-Fi Password','Daily life','easy'],['Auto Wala','Daily life','easy'],['Crush Ka Instagram','Daily life','chaotic'],['Alarm Snooze','Daily life','easy'],['Low Battery','Daily life','easy'],['Parcel Delivery','Daily life','easy'],['Neighbour Aunty','Daily life','chaotic'],['Forgot Why I Entered','Daily life','chaotic'],['Family WhatsApp Group','Daily life','chaotic'],['One More Episode','Daily life','easy']],
+desi:[['Shaadi Ka Dance','Desi things','chaotic'],['Chappal Missile','Desi things','chaotic'],['Nazar Lag Gayi','Desi things','easy'],['Wedding Buffet','Desi things','easy'],['Mom’s Slipper','Desi things','chaotic'],['Shaadi.com Bio','Desi things','chaotic'],['Rishta Aunty','Desi things','chaotic'],['Jugaad','Desi things','hard'],['Bijli Chali Gayi','Desi things','easy'],['Society Uncle','Desi things','chaotic'],['Train RAC Seat','Desi things','chaotic']]
+};
+WORDS.mix=Object.values(WORDS).flat();
+const $=id=>document.getElementById(id);
+let mode='host',peer=null,hostPeer=null,connections=[],players=[],myPlayer=0,isHost=false,roomCode='',round=0,currentRole=null,currentWord='',currentCategory='',scores={},votes={},roundData=null,usedWords=[];
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showMode(m){mode=m;$('hostForm').classList.toggle('hidden',m!=='host');$('joinForm').classList.toggle('hidden',m!=='join');$('hostTab').classList.toggle('active',m==='host');$('joinTab').classList.toggle('active',m==='join')}
+$('hostTab').onclick=()=>showMode('host');$('joinTab').onclick=()=>showMode('join');
+function showRoom(){ $('lobby').classList.add('hidden');$('roomPanel').classList.remove('hidden');}
+function updatePlayers(){ $('playerCount').textContent=players.length+'/12';$('playerList').innerHTML=players.map((p,i)=>`<div class="player">${i===0?'👑 ':'🎮 '}${esc(p.name)}<small>PLAYER ${p.id}${p.id===myPlayer?' · YOU':''}</small></div>`).join('');if(isHost)$('startRound').disabled=players.length<3;}
+function setStatus(s){$('connectionStatus').textContent=s}
+function sendAll(msg){connections.forEach(c=>{if(c.open)c.send(msg)})}
+function attachHostConnection(conn){
+ conn.on('open',()=>{if(players.length>=12){conn.send({type:'FULL'});conn.close();return}const id=players.length+1;conn.playerId=id;connections.push(conn);players.push({id,name:conn.metadata?.name||'Player '+id});scores[id]=scores[id]||0;conn.send({type:'WELCOME',id,players,round});updatePlayers();toast((conn.metadata?.name||'A player')+' joined!');});
+ conn.on('data',msg=>{if(!msg||typeof msg!=='object')return;if(msg.type==='VOTE'){votes[conn.playerId]=Number(msg.target);renderVoteStatus();}if(msg.type==='LEAVE'){players=players.filter(p=>p.id!==conn.playerId);connections=connections.filter(c=>c!==conn);updatePlayers();}});
+ conn.on('close',()=>{if(conn.playerId){players=players.filter(p=>p.id!==conn.playerId);connections=connections.filter(c=>c!==conn);updatePlayers();toast('A player disconnected');}});
+ conn.on('error',()=>toast('A player connection had an issue.'));
+}
+$('createBtn').onclick=()=>{
+ if(typeof Peer==='undefined'){toast('Could not load online connection library. Check internet.');return}
+ const name=$('hostName').value.trim()||'Host';roomCode=Math.random().toString(36).slice(2,8).toUpperCase();isHost=true;myPlayer=1;
+ peer=new Peer('susclub-'+roomCode);
+ peer.on('open',()=>{players=[{id:1,name}];scores={1:0};$('roomCode').textContent=roomCode;$('roomTitle').textContent='Room '+roomCode;$('roomSubtitle').textContent='Share the code and wait for your squad.';showRoom();$('hostControls').classList.remove('hidden');$('guestWaiting').classList.add('hidden');updatePlayers();setStatus('HOST ONLINE');toast('Room created. Invite your friends!')});
+ peer.on('connection',attachHostConnection);
+ peer.on('error',e=>{toast(e.type==='unavailable-id'?'Room code collision. Try creating again.':'Connection error: '+e.type);});
+};
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast('Room code copied!')}catch(e){toast('Room code: '+roomCode)}};
+$('joinBtn').onclick=()=>{
+ if(typeof Peer==='undefined'){toast('Could not load online connection library. Check internet.');return}
+ const code=$('roomInput').value.trim().toUpperCase(),name=$('joinName').value.trim()||'Player';
+ if(!/^[A-Z0-9]{6}$/.test(code)){toast('Enter the 6-character room code');return}
+ roomCode=code;isHost=false;peer=new Peer();
+ peer.on('open',()=>{const conn=peer.connect('susclub-'+code,{reliable:true,metadata:{name}});hostPeer=conn;
+ conn.on('open',()=>{setStatus('CONNECTED');$('roomCode').textContent=code;$('codeWrap').classList.add('hidden');$('roomTitle').textContent='Room '+code;$('roomSubtitle').textContent='Connected. Waiting for the squad.';showRoom();$('hostControls').classList.add('hidden');$('guestWaiting').classList.remove('hidden');});
+ conn.on('data',msg=>handleGuestMessage(msg));
+ conn.on('close',()=>{setStatus('DISCONNECTED');toast('Host disconnected. The room has ended.')});
+ conn.on('error',()=>toast('Could not connect. Check the code and try again.'));
+ });
+ peer.on('error',e=>toast(e.type==='peer-unavailable'?'Room not found. Check the code or ask host to reopen it.':'Connection error: '+e.type));
+};
+function handleGuestMessage(m){
+ if(m.type==='WELCOME'){myPlayer=m.id;players=m.players;players.forEach(p=>scores[p.id]=scores[p.id]||0);updatePlayers();$('roomSubtitle').textContent='You are Player '+myPlayer+'. Waiting for the host.';toast('Welcome to SUS CLUB!')}
+ if(m.type==='PLAYERS'){players=m.players;updatePlayers()}
+ if(m.type==='ROUND'){round=m.round;roundData=m;currentRole=m.role;currentWord=m.word;currentCategory=m.category;renderSecret(false)}
+ if(m.type==='DISCUSS'){renderDiscussion(m.seconds)}
+ if(m.type==='RESULT'){renderResults(m)}
+ if(m.type==='NEWROUND'){ $('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden');$('gameActions').innerHTML='';}
+ if(m.type==='FULL')toast('This room is full (12 players).');
+}
+function pickWord(){
+ const cat=$('category').value,diff=$('difficulty').value;let pool=cat==='mix'?WORDS.mix:WORDS[cat];if(diff!=='all')pool=pool.filter(w=>w[2]===diff);if(!pool.length)pool=WORDS.mix;
+ let fresh=pool.filter(w=>!usedWords.includes(w[0]));if(!fresh.length){usedWords=[];fresh=pool}const chosen=fresh[Math.floor(Math.random()*fresh.length)];usedWords.push(chosen[0]);return chosen;
+}
+$('startRound').onclick=()=>{
+ if(!isHost||players.length<3)return;const impCount=Math.min(Number($('imposterCount').value),players.length-1);const chosen=pickWord(),ids=players.map(p=>p.id).sort(()=>Math.random()-.5),imps=ids.slice(0,impCount);round++;votes={};
+ const allRoles=players.map(p=>({id:p.id,role:imps.includes(p.id)?'IMPOSTER':'CREW'}));
+ const packet={type:'ROUND',round,word:chosen[0],category:chosen[1]};
+ players.forEach(p=>{const msg={...packet,role:imps.includes(p.id)?'IMPOSTER':'CREW'};if(p.id===1){currentRole=msg.role;currentWord=msg.word;currentCategory=msg.category;renderSecret(false)}else{const c=connections.find(x=>x.playerId===p.id);if(c?.open)c.send(msg)}});
+ roundData={word:chosen[0],category:chosen[1],imps,allRoles};$('roomPanel').classList.add('hidden');$('gamePanel').classList.remove('hidden');$('roundLabel').textContent='ROUND '+String(round).padStart(2,'0');$('gameStatus').textContent='ROLES DEALT';
+};
+function renderSecret(shown){
+ $('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('roundLabel').textContent='ROUND '+String(round).padStart(2,'0');$('gameTitle').textContent='Your secret role';$('gameStatus').textContent='PRIVATE VIEW';
+ if(!shown){$('stage').innerHTML=`<div class="emoji">🔒</div><div class="muted">PLAYER ${myPlayer} · YOUR TURN</div><h3>Ready to reveal?</h3><p>Make sure nobody else is looking at your screen.</p>`;$('gameActions').innerHTML='<button class="primary" id="revealRole">Reveal my role 👀</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':''); $('revealRole').onclick=()=>renderSecret(true);if(isHost)$('hostDiscuss').onclick=beginDiscussion;}
+ else{$('stage').innerHTML=`<div class="emoji">${currentRole==='IMPOSTER'?'🕵️':'🤫'}</div><div class="muted">PLAYER ${myPlayer} · YOUR SECRET</div><div class="secret ${currentRole==='IMPOSTER'?'imposter':''}">${currentRole==='IMPOSTER'?'IMPOSTER':esc(currentWord)}</div><div class="muted">${currentRole==='IMPOSTER'?'BLEND IN. ACT NORMAL.':'KEEP THIS WORD SECRET'}</div><p>${currentRole==='IMPOSTER'?'You do not know the word. Listen carefully and fake your way through.':'Give clues that are helpful but not TOO obvious.'}</p>`;$('gameActions').innerHTML='<button class="primary" id="hideRole">Hide my role</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':'')+'<p class="muted" style="text-align:center">When everyone is ready, the host will start discussion.</p>';$('hideRole').onclick=()=>renderSecret(false);if(isHost)$('hostDiscuss').onclick=beginDiscussion;}
+}
+
+function beginDiscussion(){
+ const seconds=90;
+ sendAll({type:'DISCUSS',seconds});
+ renderDiscussion(seconds);
+}
+
+function renderDiscussion(sec){
+ $('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('gameTitle').textContent='Discussion time';$('gameStatus').textContent='VOTE';$('stage').innerHTML=`<div class="emoji">🗣️</div><h3>Who is acting sus?</h3><p>Give clues, defend yourself, and figure out who doesn't know the word.</p><div class="secret" id="countdown">${sec||90}s</div>`;
+ $('gameActions').innerHTML=`<div class="field"><label>Vote for a player</label><select id="voteTarget">${players.map(p=>`<option value="${p.id}">Player ${p.id} — ${esc(p.name)}</option>`).join('')}</select></div><button class="primary" id="sendVote">Submit my vote</button>${isHost?'<button class="secondary" id="finishVote" style="width:100%;margin-top:8px">Finish voting & reveal</button>':''}<p class="muted" style="text-align:center">You can change your vote by submitting again.</p>`;
+ $('sendVote').onclick=()=>{const target=Number($('voteTarget').value);if(isHost){votes[1]=target;renderVoteStatus()}else hostPeer.send({type:'VOTE',target});toast('Vote submitted!')};
+ if(isHost)$('finishVote').onclick=finishVoting;
+ if(sec){let left=sec;clearInterval(window.countdownTimer);window.countdownTimer=setInterval(()=>{left--;$('countdown')?.replaceChildren(document.createTextNode(left+'s'));if(left<=0){clearInterval(window.countdownTimer);if(isHost)finishVoting()}},1000)}
+}
+function renderVoteStatus(){if(isHost){const count=Object.keys(votes).length;toast(count+' vote(s) received');}}
+function finishVoting(){
+ if(!isHost)return;clearInterval(window.countdownTimer);const counts={};Object.values(votes).forEach(v=>counts[v]=(counts[v]||0)+1);let max=0,winners=[];Object.entries(counts).forEach(([id,n])=>{if(n>max){max=n;winners=[Number(id)]}else if(n===max)winners.push(Number(id))});
+ const caught=winners.length===1&&roundData.imps.includes(winners[0]);if(caught){players.filter(p=>!roundData.imps.includes(p.id)).forEach(p=>scores[p.id]=(scores[p.id]||0)+1)}else{roundData.imps.forEach(id=>scores[id]=(scores[id]||0)+1)}
+ const result={type:'RESULT',word:roundData.word,imps:roundData.imps,winners,caught,scores,players,counts};renderResults(result);sendAll(result);
+}
+function renderResults(m){
+ clearInterval(window.countdownTimer);$('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('gameTitle').textContent=m.caught?'Imposter caught! 🎯':'The imposter escaped 💀';$('gameStatus').textContent='ROUND RESULTS';const voted=m.winners?.length?m.winners.map(n=>'Player '+n).join(', '):'No votes';
+ $('stage').innerHTML=`<div class="emoji">${m.caught?'🏆':'🫠'}</div><h3>${m.caught?'Crew wins this round!':'Imposter wins this round!'}</h3><p>Vote result: ${voted}</p><div class="secret">${esc(m.word)}</div><p>Imposter${m.imps.length>1?'s':''}: <b style="color:var(--pink)">${m.imps.map(n=>'Player '+n).join(', ')}</b></p><div class="score">${m.players.map(p=>`<div><b>${m.scores[p.id]||0}</b><span>Player ${p.id} · ${esc(p.name)}</span></div>`).join('')}</div>`;
+ $('gameActions').innerHTML=isHost?'<button class="primary" id="nextRound">Next round →</button><button class="secondary" id="backLobby" style="width:100%;margin-top:8px">Back to room</button>':'<p class="muted" style="text-align:center">Waiting for the host to start the next round...</p>';
+ if(isHost){$('nextRound').onclick=()=>{sendAll({type:'NEWROUND'});$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden');$('startRound').textContent='Start next round →';};$('backLobby').onclick=()=>{$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden')}}
+}
+window.addEventListener('beforeunload',()=>{try{if(isHost)sendAll({type:'ROOM_CLOSED'});else hostPeer?.send({type:'LEAVE'});peer?.destroy()}catch(e){}});
+</script></body></html>
