@@ -64,9 +64,26 @@ button:focus-visible{outline:2px solid #d0bfff;outline-offset:3px}
 @media(max-width:650px){.hero{margin:25px auto}.panel{border-radius:19px}.stage{min-height:270px}.primary{padding:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Game-show moments */
+#soundToggle{white-space:nowrap;font-size:11px;padding:8px 10px}
+.stage.reveal-pending{background:radial-gradient(circle,#542b55 0,#211b2e 65%);border-color:#ff5b9d88}
+.stage.reveal-pending .emoji{font-size:58px;animation:heartbeat .65s ease-in-out infinite}
+.stage.reveal-pending h3{color:#ffd5e5;letter-spacing:1px}
+#countdown{font-variant-numeric:tabular-nums;animation:countPulse 1s ease-in-out infinite;text-shadow:0 0 28px #ffdb7877}
+.celebration{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.confetti{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:confettiFall var(--dur) linear forwards;transform:rotate(var(--rot));opacity:.95}
+.winner-glow{border-color:#75f0c288!important;box-shadow:0 0 55px #75f0c222,inset 0 0 35px #75f0c20d!important}
+.result-stamp{display:inline-block;padding:7px 13px;border-radius:99px;background:#75f0c21a;border:1px solid #75f0c255;color:var(--mint);font:11px 'DM Mono';letter-spacing:1px;margin-bottom:12px}
+.result-stamp.loss{background:#ff5b9d16;border-color:#ff5b9d55;color:#ff8bb5}
+@keyframes heartbeat{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px #ff5b9d)}50%{transform:scale(1.16);filter:drop-shadow(0 0 22px #ff5b9d)}}
+@keyframes countPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+@keyframes confettiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(760deg);opacity:.1}}
+@media(max-width:650px){#soundToggle{font-size:10px;padding:7px}.top .row{gap:5px!important}.tag{padding:6px 7px}}
+
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo">👀</div>SUS CLUB</div><div class="tag">ONLINE PARTY MODE</div></header>
+<header class="top"><div class="brand"><div class="logo">👀</div>SUS CLUB</div><div class="row" style="flex:0;align-items:center"><button class="secondary" id="soundToggle" aria-pressed="true" title="Toggle sound">🔊 Sound on</button><div class="tag">ONLINE PARTY MODE</div></div></header>
 <section class="hero"><div class="eyebrow">ONE ROOM · EVERYONE ON THEIR OWN PHONE</div><h1>Who's the <span>imposter?</span></h1><p>Create a room, share the code, and let everyone receive their own secret role. More friends, more suspicion, more chaos. 💀</p></section>
 
 <section class="panel" id="lobby">
@@ -118,17 +135,47 @@ WORDS.mix=Object.values(WORDS).flat();
 const $=id=>document.getElementById(id);
 let mode='host',peer=null,hostPeer=null,connections=[],players=[],myPlayer=0,isHost=false,roomCode='',round=0,currentRole=null,currentWord='',currentCategory='',scores={},votes={},roundData=null,usedWords=[];
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+
+let soundEnabled=true,audioCtx=null;
+function tone(freq=440,duration=.12,type='sine',volume=.045,delay=0){
+ if(!soundEnabled)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03)}catch(e){}
+}
+function soundCue(kind){
+ const seq={tap:[[520,.07,'sine',0]],reveal:[[220,.22,'sawtooth',0],[330,.22,'sawtooth',.2],[520,.28,'triangle',.42]],crew:[[523,.15,'triangle',0],[659,.15,'triangle',.13],[784,.32,'triangle',.26],[1046,.45,'sine',.48]],imposter:[[392,.18,'sawtooth',0],[330,.18,'sawtooth',.18],[262,.45,'triangle',.36]],tick:[[660,.06,'square',0]],vote:[[440,.1,'triangle',0]]}[kind]||[];
+ seq.forEach(([f,d,t,delay])=>tone(f,d,t,.045,delay));
+}
+$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;$('soundToggle').textContent=soundEnabled?'🔊 Sound on':'🔇 Sound off';$('soundToggle').setAttribute('aria-pressed',String(soundEnabled));if(soundEnabled)soundCue('tap')};
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showMode(m){mode=m;$('hostForm').classList.toggle('hidden',m!=='host');$('joinForm').classList.toggle('hidden',m!=='join');$('hostTab').classList.toggle('active',m==='host');$('joinTab').classList.toggle('active',m==='join')}
 $('hostTab').onclick=()=>showMode('host');$('joinTab').onclick=()=>showMode('join');
 function showRoom(){ $('lobby').classList.add('hidden');$('roomPanel').classList.remove('hidden');}
-function updatePlayers(){ $('playerCount').textContent=players.length+'/12';$('playerList').innerHTML=players.map((p,i)=>`<div class="player">${i===0?'👑 ':'🎮 '}${esc(p.name)}<small>PLAYER ${p.id}${p.id===myPlayer?' · YOU':''}</small></div>`).join('');if(isHost)$('startRound').disabled=players.length<3;}
+function updatePlayers(){
+ $('playerCount').textContent=players.length+'/12';
+ $('playerList').innerHTML=players.map((p,i)=>`<div class="player">${i===0?'👑 ':'🎮 '}${esc(p.name)}<small>PLAYER ${p.id}${p.id===myPlayer?' · YOU':''}</small>${isHost&&p.id!==1?`<button class="kick-btn" data-kick="${p.id}" style="margin-top:8px;width:100%;padding:7px 9px;border-radius:9px;background:#ff5b9d18;border:1px solid #ff5b9d55;color:#ff9abb;font-size:11px;font-weight:700">✕ Remove player</button>`:''}</div>`).join('');
+ if(isHost)$('startRound').disabled=players.length<3;
+ if(isHost){document.querySelectorAll('[data-kick]').forEach(btn=>btn.onclick=()=>kickPlayer(Number(btn.dataset.kick)))}
+}
+function broadcastPlayers(){if(isHost)sendAll({type:'PLAYERS',players})}
+function kickPlayer(id){
+ if(!isHost||id===1)return;
+ const target=players.find(p=>p.id===id);if(!target)return;
+ const conn=connections.find(c=>c.playerId===id);
+ if(conn?.open){try{conn.send({type:'KICK',reason:'The host removed you from this room.'})}catch(e){}}
+ players=players.filter(p=>p.id!==id);connections=connections.filter(c=>c.playerId!==id);delete votes[id];
+ if(roundData?.imps)roundData.imps=roundData.imps.filter(x=>x!==id);
+ if(roundData?.allRoles)roundData.allRoles=roundData.allRoles.filter(x=>x.id!==id);
+ updatePlayers();broadcastPlayers();
+ if(conn){setTimeout(()=>{try{conn.close()}catch(e){}},250)}
+ toast(target.name+' was removed from the room.');
+}
 function setStatus(s){$('connectionStatus').textContent=s}
 function sendAll(msg){connections.forEach(c=>{if(c.open)c.send(msg)})}
 function attachHostConnection(conn){
- conn.on('open',()=>{if(players.length>=12){conn.send({type:'FULL'});conn.close();return}const id=players.length+1;conn.playerId=id;connections.push(conn);players.push({id,name:conn.metadata?.name||'Player '+id});scores[id]=scores[id]||0;conn.send({type:'WELCOME',id,players,round});updatePlayers();toast((conn.metadata?.name||'A player')+' joined!');});
+ conn.on('open',()=>{if(players.length>=12){conn.send({type:'FULL'});conn.close();return}const id=Math.max(0,...players.map(p=>p.id))+1;conn.playerId=id;connections.push(conn);players.push({id,name:conn.metadata?.name||'Player '+id});scores[id]=scores[id]||0;conn.send({type:'WELCOME',id,players,round});updatePlayers();broadcastPlayers();toast((conn.metadata?.name||'A player')+' joined!');});
  conn.on('data',msg=>{if(!msg||typeof msg!=='object')return;if(msg.type==='VOTE'){votes[conn.playerId]=Number(msg.target);renderVoteStatus();}if(msg.type==='LEAVE'){players=players.filter(p=>p.id!==conn.playerId);connections=connections.filter(c=>c!==conn);updatePlayers();}});
- conn.on('close',()=>{if(conn.playerId){players=players.filter(p=>p.id!==conn.playerId);connections=connections.filter(c=>c!==conn);updatePlayers();toast('A player disconnected');}});
+ conn.on('close',()=>{if(conn.playerId){players=players.filter(p=>p.id!==conn.playerId);connections=connections.filter(c=>c!==conn);delete votes[conn.playerId];updatePlayers();broadcastPlayers();toast('A player disconnected');}});
  conn.on('error',()=>toast('A player connection had an issue.'));
 }
 $('createBtn').onclick=()=>{
@@ -154,6 +201,13 @@ $('joinBtn').onclick=()=>{
  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Room not found. Check the code or ask host to reopen it.':'Connection error: '+e.type));
 };
 function handleGuestMessage(m){
+ if(m.type==='KICK'){
+  toast(m.reason||'The host removed you from this room.');
+  $('roomPanel').classList.add('hidden');$('gamePanel').classList.add('hidden');$('lobby').classList.remove('hidden');
+  $('roomSubtitle').textContent='You were removed from the room.';
+  try{peer?.destroy()}catch(e){};peer=null;hostPeer=null;isHost=false;myPlayer=0;
+  return;
+ }
  if(m.type==='WELCOME'){myPlayer=m.id;players=m.players;players.forEach(p=>scores[p.id]=scores[p.id]||0);updatePlayers();$('roomSubtitle').textContent='You are Player '+myPlayer+'. Waiting for the host.';toast('Welcome to SUS CLUB!')}
  if(m.type==='PLAYERS'){players=m.players;updatePlayers()}
  if(m.type==='ROUND'){round=m.round;roundData=m;currentRole=m.role;currentWord=m.word;currentCategory=m.category;renderSecret(false)}
@@ -175,10 +229,19 @@ $('startRound').onclick=()=>{
 };
 function renderSecret(shown){
  $('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('roundLabel').textContent='ROUND '+String(round).padStart(2,'0');$('gameTitle').textContent='Your secret role';$('gameStatus').textContent='PRIVATE VIEW';
- if(!shown){$('stage').innerHTML=`<div class="emoji">🔒</div><div class="muted">PLAYER ${myPlayer} · YOUR TURN</div><h3>Ready to reveal?</h3><p>Make sure nobody else is looking at your screen.</p>`;$('gameActions').innerHTML='<button class="primary" id="revealRole">Reveal my role 👀</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':''); $('revealRole').onclick=()=>renderSecret(true);if(isHost)$('hostDiscuss').onclick=beginDiscussion;}
- else{$('stage').innerHTML=`<div class="emoji">${currentRole==='IMPOSTER'?'🕵️':'🤫'}</div><div class="muted">PLAYER ${myPlayer} · YOUR SECRET</div><div class="secret ${currentRole==='IMPOSTER'?'imposter':''}">${currentRole==='IMPOSTER'?'IMPOSTER':esc(currentWord)}</div><div class="muted">${currentRole==='IMPOSTER'?'BLEND IN. ACT NORMAL.':'KEEP THIS WORD SECRET'}</div><p>${currentRole==='IMPOSTER'?'You do not know the word. Listen carefully and fake your way through.':'Give clues that are helpful but not TOO obvious.'}</p>`;$('gameActions').innerHTML='<button class="primary" id="hideRole">Hide my role</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':'')+'<p class="muted" style="text-align:center">When everyone is ready, the host will start discussion.</p>';$('hideRole').onclick=()=>renderSecret(false);if(isHost)$('hostDiscuss').onclick=beginDiscussion;}
+ if(!shown){
+  $('stage').classList.remove('reveal-pending','winner-glow');
+  $('stage').innerHTML=`<div class="emoji">🔒</div><div class="muted">PLAYER ${myPlayer} · YOUR TURN</div><h3>Ready to reveal?</h3><p>Make sure nobody else is looking at your screen.</p>`;
+  $('gameActions').innerHTML='<button class="primary" id="revealRole">Reveal my role 👀</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':'');
+  $('revealRole').onclick=()=>{soundCue('reveal');$('stage').classList.add('reveal-pending');$('stage').innerHTML='<div class="emoji">👀</div><div class="muted">ACCESSING SECRET ROLE</div><h3>3… 2… 1…</h3><p>Brace yourself. No peeking from the squad.</p>';$('gameActions').innerHTML='<p class="muted" style="text-align:center">Revealing your role...</p>';let n=3;const timer=setInterval(()=>{n--;if(n>0){$('stage').querySelector('h3').textContent=n+'…';soundCue('tick')}else{clearInterval(timer);$('stage').classList.remove('reveal-pending');renderSecret(true)}},650)};
+  if(isHost)$('hostDiscuss').onclick=beginDiscussion;
+ }else{
+  $('stage').classList.remove('reveal-pending');soundCue(currentRole==='IMPOSTER'?'imposter':'crew');
+  $('stage').innerHTML=`<div class="emoji">${currentRole==='IMPOSTER'?'🕵️':'🤫'}</div><div class="muted">PLAYER ${myPlayer} · YOUR SECRET</div><div class="secret ${currentRole==='IMPOSTER'?'imposter':''}">${currentRole==='IMPOSTER'?'IMPOSTER':esc(currentWord)}</div><div class="muted">${currentRole==='IMPOSTER'?'BLEND IN. ACT NORMAL.':'KEEP THIS WORD SECRET'}</div><p>${currentRole==='IMPOSTER'?'You do not know the word. Listen carefully and fake your way through.':'Give clues that are helpful but not TOO obvious.'}</p>`;
+  $('gameActions').innerHTML='<button class="primary" id="hideRole">Hide my role</button>'+(isHost?'<button class="secondary" id="hostDiscuss" style="width:100%;margin-top:8px">Start discussion for everyone</button>':'')+'<p class="muted" style="text-align:center">When everyone is ready, the host will start discussion.</p>';
+  $('hideRole').onclick=()=>{soundCue('tap');renderSecret(false)};if(isHost)$('hostDiscuss').onclick=beginDiscussion;
+ }
 }
-
 function beginDiscussion(){
  const seconds=90;
  sendAll({type:'DISCUSS',seconds});
@@ -188,9 +251,9 @@ function beginDiscussion(){
 function renderDiscussion(sec){
  $('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('gameTitle').textContent='Discussion time';$('gameStatus').textContent='VOTE';$('stage').innerHTML=`<div class="emoji">🗣️</div><h3>Who is acting sus?</h3><p>Give clues, defend yourself, and figure out who doesn't know the word.</p><div class="secret" id="countdown">${sec||90}s</div>`;
  $('gameActions').innerHTML=`<div class="field"><label>Vote for a player</label><select id="voteTarget">${players.map(p=>`<option value="${p.id}">Player ${p.id} — ${esc(p.name)}</option>`).join('')}</select></div><button class="primary" id="sendVote">Submit my vote</button>${isHost?'<button class="secondary" id="finishVote" style="width:100%;margin-top:8px">Finish voting & reveal</button>':''}<p class="muted" style="text-align:center">You can change your vote by submitting again.</p>`;
- $('sendVote').onclick=()=>{const target=Number($('voteTarget').value);if(isHost){votes[1]=target;renderVoteStatus()}else hostPeer.send({type:'VOTE',target});toast('Vote submitted!')};
+ $('sendVote').onclick=()=>{const target=Number($('voteTarget').value);if(isHost){votes[1]=target;renderVoteStatus()}else hostPeer.send({type:'VOTE',target});soundCue('vote');toast('Vote submitted!')};
  if(isHost)$('finishVote').onclick=finishVoting;
- if(sec){let left=sec;clearInterval(window.countdownTimer);window.countdownTimer=setInterval(()=>{left--;$('countdown')?.replaceChildren(document.createTextNode(left+'s'));if(left<=0){clearInterval(window.countdownTimer);if(isHost)finishVoting()}},1000)}
+ if(sec){let left=sec;clearInterval(window.countdownTimer);window.countdownTimer=setInterval(()=>{left--;$('countdown')?.replaceChildren(document.createTextNode(left+'s'));if(left<=10)soundCue('tick');if(left<=0){clearInterval(window.countdownTimer);if(isHost)finishVoting()}},1000)}
 }
 function renderVoteStatus(){if(isHost){const count=Object.keys(votes).length;toast(count+' vote(s) received');}}
 function finishVoting(){
@@ -198,11 +261,20 @@ function finishVoting(){
  const caught=winners.length===1&&roundData.imps.includes(winners[0]);if(caught){players.filter(p=>!roundData.imps.includes(p.id)).forEach(p=>scores[p.id]=(scores[p.id]||0)+1)}else{roundData.imps.forEach(id=>scores[id]=(scores[id]||0)+1)}
  const result={type:'RESULT',word:roundData.word,imps:roundData.imps,winners,caught,scores,players,counts};renderResults(result);sendAll(result);
 }
+
+function celebrate(isCrewWin){
+ document.querySelector('.celebration')?.remove();
+ const layer=document.createElement('div');layer.className='celebration';
+ const colors=isCrewWin?['#75f0c2','#ffd166','#ffffff','#a78bfa','#ffdb78']:['#ff5b9d','#a78bfa','#ff9f68','#ffffff','#ffd166'];
+ for(let i=0;i<95;i++){const bit=document.createElement('i');bit.className='confetti';bit.style.left=Math.random()*100+'%';bit.style.background=colors[i%colors.length];bit.style.setProperty('--dur',(2.2+Math.random()*2.3)+'s');bit.style.setProperty('--drift',((Math.random()-.5)*260)+'px');bit.style.setProperty('--rot',(Math.random()*180)+'deg');bit.style.animationDelay=(Math.random()*.65)+'s';layer.appendChild(bit)}
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),5200);
+}
 function renderResults(m){
  clearInterval(window.countdownTimer);$('gamePanel').classList.remove('hidden');$('roomPanel').classList.add('hidden');$('gameTitle').textContent=m.caught?'Imposter caught! 🎯':'The imposter escaped 💀';$('gameStatus').textContent='ROUND RESULTS';const voted=m.winners?.length?m.winners.map(n=>'Player '+n).join(', '):'No votes';
- $('stage').innerHTML=`<div class="emoji">${m.caught?'🏆':'🫠'}</div><h3>${m.caught?'Crew wins this round!':'Imposter wins this round!'}</h3><p>Vote result: ${voted}</p><div class="secret">${esc(m.word)}</div><p>Imposter${m.imps.length>1?'s':''}: <b style="color:var(--pink)">${m.imps.map(n=>'Player '+n).join(', ')}</b></p><div class="score">${m.players.map(p=>`<div><b>${m.scores[p.id]||0}</b><span>Player ${p.id} · ${esc(p.name)}</span></div>`).join('')}</div>`;
- $('gameActions').innerHTML=isHost?'<button class="primary" id="nextRound">Next round →</button><button class="secondary" id="backLobby" style="width:100%;margin-top:8px">Back to room</button>':'<p class="muted" style="text-align:center">Waiting for the host to start the next round...</p>';
- if(isHost){$('nextRound').onclick=()=>{sendAll({type:'NEWROUND'});$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden');$('startRound').textContent='Start next round →';};$('backLobby').onclick=()=>{$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden')}}
+ $('stage').classList.toggle('winner-glow',!!m.caught);soundCue(m.caught?'crew':'imposter');celebrate(!!m.caught);
+ $('stage').innerHTML=`<div class="result-stamp ${m.caught?'':'loss'}">${m.caught?'CREW VICTORY':'IMPOSTER VICTORY'}</div><div class="emoji">${m.caught?'🏆':'💀'}</div><h3>${m.caught?'The squad understood the assignment!':'The imposter played EVERYONE.'}</h3><p>Vote result: ${voted}</p><div class="secret">${esc(m.word)}</div><p>Imposter${m.imps.length>1?'s':''}: <b style="color:var(--pink)">${m.imps.map(n=>'Player '+n).join(', ')}</b></p><div class="score">${m.players.map(p=>`<div><b>${m.scores[p.id]||0}</b><span>Player ${p.id} · ${esc(p.name)}</span></div>`).join('')}</div>`;
+ $('gameActions').innerHTML=isHost?'<button class="primary" id="nextRound">Run it back →</button><button class="secondary" id="backLobby" style="width:100%;margin-top:8px">Back to room</button>':'<p class="muted" style="text-align:center">Waiting for the host to start the next round...</p>';
+ if(isHost){$('nextRound').onclick=()=>{soundCue('tap');sendAll({type:'NEWROUND'});$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden');$('startRound').textContent='Start next round →';};$('backLobby').onclick=()=>{$('gamePanel').classList.add('hidden');$('roomPanel').classList.remove('hidden')}}
 }
 window.addEventListener('beforeunload',()=>{try{if(isHost)sendAll({type:'ROOM_CLOSED'});else hostPeer?.send({type:'LEAVE'});peer?.destroy()}catch(e){}});
 </script></body></html>
